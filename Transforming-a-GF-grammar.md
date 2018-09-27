@@ -2,6 +2,8 @@
 
 This is an explanation of my thoughts behind [issue #4](https://github.com/MUSTE-Project/MULLE/issues/4).
 
+There is also a [[GF crash course]] for Haskell programmers.
+
 ## Making a GF grammar recognise ungrammatical sentences
 
 An example grammar in English and Swedish is given later in this document. Both of them has inflection on Number (and Gender for Swedish). Now I want to make this grammar recognise sentences with misagreement in Number (but keep the Gender agreement). Here's how I imagine an automatic transformation could be done.
