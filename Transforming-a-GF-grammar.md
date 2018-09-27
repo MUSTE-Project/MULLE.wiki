@@ -1,4 +1,6 @@
-# Wide / narrow GF grammars 
+# Transforming a GF grammar wo that it recognises more sentences
+
+This is an explanation of my thoughts behind [issue #4](https://github.com/MUSTE-Project/MULLE/issues/4).
 
 ## Making a GF grammar recognise ungrammatical sentences
 
@@ -6,8 +8,8 @@ An example grammar in English and Swedish is given later in this document. Both 
 
 ### Transformation
 
-Input: a multilingual GF grammar, a parameter to be merged
-Output: a GF grammar where the parameter is conflated to `Any`
+- Input: a multilingual GF grammar; a parameter to be merged
+- Output: a GF grammar where the parameter is conflated to `Any`
 
 1. (Manually) Decide which parameters should be merged. In this example we want to merge Sg and Pl...
 
@@ -29,7 +31,7 @@ Output: a GF grammar where the parameter is conflated to `Any`
         moose = {s = table {Sg => "älg"; Pl => "älgar"}; gen = Utr};
         deer = {s = table {_ => "rådjur"}; gen = Neu};
 
-...should be split into several functions, one each for Sg and Pl:
+    ...should be split into several functions, one each for Sg and Pl:
 
         -- English concrete syntax
         love_Sg = {s = table {Sg => "loves"}};
@@ -72,13 +74,13 @@ Output: a GF grammar where the parameter is conflated to `Any`
         moose_Sg = {s = table {Any => "älg"}; gen = Utr};
         moose_Pl = {s = table {Any => "älgar"}; gen = Utr};
 
-With these transformations, the grammars should be able to recognise things like "all deer loves a mooses" == "alla rådjur älskar en älgar". 
+With these transformation steps, the grammars should be able to recognise things like "all deer loves a mooses" == "alla rådjur älskar en älgar". 
 
 ### Doing this automatically
 
 Now, this is my idea. Issue #4 is about implementing this grammar transformation automatically, as an add-on to GF. 
 
-Notes:
+**Important notes**:
 
 1. GF grammars in general make use of grammar libraries, such as the RGL, so the linearisation types are much more complex than in this example. But that should not change the basic idea of the transformation.
 
@@ -86,13 +88,22 @@ Notes:
 
 3. For simplicity we can assume that both languages have exactly the same Number parameters. I.e., we disallow this for now:
 
-    -- English concrete syntax
-    param Number = Sg | Pl;
+        -- English concrete syntax
+        param Number = Sg | Pl;
 
-    -- Russian concrete syntax
-    param Number = Sg | Pl | Dual;
+        -- Russian concrete syntax
+        param Number = Sg | Pl | Dual;
 
 4. GF concrete syntax has a lot of "sugaring" constructions, such as operations, lambdas, let-constructs. All these are compiled away somewhere by the GF compiler, into a "canonical" form. Unfortunately, the GF source code is not very well commented...
+
+    Here is the information I've got so far:
+
+    > What you need to do is to insert a new phase between the typechecker and the backend code generation. If you look at `GF.CompileOne.compileSourceModule`, then there is this sequence:
+    >
+    >     generateGFO  <=< ifComplete (backend <=< middle) <=< frontend
+    >
+    > Your new phase seems to fit between backend and middle.
+
 
 ## Example GF grammar
 
