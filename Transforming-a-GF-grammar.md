@@ -112,12 +112,12 @@ Now, this is my idea. Issue #4 is about implementing this grammar transformation
 abstract Mini = {
 cat S; VP; NP; Verb; Det; Noun;
 fun
- mkS : NP -> VP -> S;
- mkVP : Verb -> NP -> VP;
- mkNP : Det -> Noun -> NP;
- love, hate : Verb;
- a, all : Det;
- moose, deer : Noun;
+  mkS : NP -> VP -> S;
+  mkVP : Verb -> NP -> VP;
+  mkNP : Det -> Noun -> NP;
+  love, hate : Verb;
+  a, all : Det;
+  moose, deer : Noun;
 }
 ```
 
@@ -125,21 +125,21 @@ fun
 ```
 concrete MiniEng of Mini = {
 param
- Number = Sg | Pl;
+  Number = Sg | Pl;
 lincat
- S = {s : Str};
- NP, Det = {s : Str; num : Number};
- VP, Verb, Noun = {s : Number => Str};
+  S = {s : Str};
+  NP, Det = {s : Str; num : Number};
+  VP, Verb, Noun = {s : Number => Str};
 lin
- mkS np vp = {s = np.s ++ vp.s!np.num};
- mkVP verb np = {s = \\num => verb.s!num ++ np.s};
- mkNP det noun = {s = det.s ++ noun.s!det.num; num = det.num};
- love = {s = table {Sg => "loves"; Pl => "love"}};
- hate = {s = table {Sg => "hates"; Pl => "hate"}};
- a = {s = "a"; num = Sg};
- all = {s = "all"; num = Pl};
- moose = {s = table {Sg => "moose"; Pl => "mooses"}};
- deer = {s = table {Sg => "deer"; Pl => "deer"}};
+  mkS np vp = {s = np.s ++ vp.s!np.num};
+  mkVP verb np = {s = \\num => verb.s!num ++ np.s};
+  mkNP det noun = {s = det.s ++ noun.s!det.num; num = det.num};
+  love = {s = table {Sg => "loves"; Pl => "love"}};
+  hate = {s = table {Sg => "hates"; Pl => "hate"}};
+  a = {s = "a"; num = Sg};
+  all = {s = "all"; num = Pl};
+  moose = {s = table {Sg => "moose"; Pl => "mooses"}};
+  deer = {s = table {Sg => "deer"; Pl => "deer"}};
 }
 ```
 
@@ -147,21 +147,21 @@ lin
 ```
 concrete MiniSwe of Mini = {
 param
- Number = Sg | Pl;
- Gender = Neu | Utr;
+  Number = Sg | Pl;
+  Gender = Neu | Utr;
 lincat
- S, NP, VP, Verb = {s : Str};
- Det = {s : Gender => Str; num : Number};
- Noun = {s : Number => Str; gen : Gender};
+  S, NP, VP, Verb = {s : Str};
+  Det = {s : Gender => Str; num : Number};
+  Noun = {s : Number => Str; gen : Gender};
 lin
- mkS np vp = {s = np.s ++ vp.s};
- mkVP verb np = {s = verb.s ++ np.s};
- mkNP det noun = {s = det.s!noun.gen ++ noun.s!det.num};
- love = {s = "älskar"};
- hate = {s = "hatar"};
- a = {s = table {Neu => "ett"; Utr => "en"}; num = Sg};
- all = {s = \\_ => "alla"; num = Pl};
- moose = {s = table {Sg => "älg"; Pl => "älgar"}; gen = Utr};
- deer = {s = \\_ => "rådjur"; gen = Neu};
+  mkS np vp = {s = np.s ++ vp.s};
+  mkVP verb np = {s = verb.s ++ np.s};
+  mkNP det noun = {s = det.s!noun.gen ++ noun.s!det.num};
+  love = {s = "älskar"};
+  hate = {s = "hatar"};
+  a = {s = table {Neu => "ett"; Utr => "en"}; num = Sg};
+  all = {s = \\_ => "alla"; num = Pl};
+  moose = {s = table {Sg => "älg"; Pl => "älgar"}; gen = Utr};
+  deer = {s = \\_ => "rådjur"; gen = Neu};
 }
 ```
