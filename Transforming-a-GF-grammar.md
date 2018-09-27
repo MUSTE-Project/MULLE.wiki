@@ -23,12 +23,12 @@ An example grammar in English and Swedish is given later in this document. Both 
 
         -- English concrete syntax
         love = {s = table {Sg => "loves"; Pl => "love"}};
-        moose = {s = table {Sg => "moose"; Pl => "mooses"}};
+        elk = {s = table {Sg => "elk"; Pl => "elks"}};
         deer = {s = table {_ => "deer"}};
 
         -- Swedish concrete syntax
         love = {s = "älskar"};
-        moose = {s = table {Sg => "älg"; Pl => "älgar"}; gen = Utr};
+        elk = {s = table {Sg => "älg"; Pl => "älgar"}; gen = Utr};
         deer = {s = table {_ => "rådjur"}; gen = Neu};
 
     ...should be split into several functions, one each for Sg and Pl:
@@ -36,21 +36,21 @@ An example grammar in English and Swedish is given later in this document. Both 
         -- English concrete syntax
         love_Sg = {s = table {Sg => "loves"}};
         love_Pl = {s = table {Pl => "love"}};
-        moose_Sg = {s = table {Sg => "moose"}};
-        moose_Pl = {s = table {Pl => "mooses"}};
+        elk_Sg = {s = table {Sg => "elk"}};
+        elk_Pl = {s = table {Pl => "elks"}};
         deer = {s = table {_ => "deer"}};
 
         -- Swedish concrete syntax
         love = {s = "älskar"};
-        moose_Sg = {s = table {Sg => "älg"}; gen = Utr};
-        moose_Pl = {s = table {Pl => "älgar"}; gen = Utr};
+        elk_Sg = {s = table {Sg => "älg"}; gen = Utr};
+        elk_Pl = {s = table {Pl => "älgar"}; gen = Utr};
         deer = {s = table {_ => "rådjur"}; gen = Neu};
 
 3. The corresponding functions in the abstract GF grammar should also be split. 
 
         -- Abstract syntax
         love_Sg, love_Pl : Verb;
-        moose_Sg, moose_Pl : Noun;
+        elk_Sg, elk_Pl : Noun;
 
     Some additional functions in a language also have to be split, if they are split in the other language. E.g., love has to be in Swedish because it was split in English:
 
@@ -66,15 +66,15 @@ An example grammar in English and Swedish is given later in this document. Both 
         a = {s = "a"; num = Any};
         love_Sg = {s = table {Any => "loves"}};
         love_Pl = {s = table {Any => "love"}};
-        moose_Sg = {s = table {Any => "moose"}};
-        moose_Pl = {s = table {Any => "mooses"}};
+        elk_Sg = {s = table {Any => "elk"}};
+        elk_Pl = {s = table {Any => "elks"}};
 
         -- Swedish concrete syntax
         a = {s = table {Neu => "ett"; Utr => "en"}; num = Any};
-        moose_Sg = {s = table {Any => "älg"}; gen = Utr};
-        moose_Pl = {s = table {Any => "älgar"}; gen = Utr};
+        elk_Sg = {s = table {Any => "älg"}; gen = Utr};
+        elk_Pl = {s = table {Any => "älgar"}; gen = Utr};
 
-With these transformation steps, the grammars should be able to recognise things like "all deer loves a mooses" == "alla rådjur älskar en älgar". 
+With these transformation steps, the grammars should be able to recognise things like "all deer loves a elks" == "alla rådjur älskar en älgar". 
 
 ### Doing this automatically
 
@@ -117,7 +117,7 @@ fun
   mkNP : Det -> Noun -> NP;
   love, hate : Verb;
   a, all : Det;
-  moose, deer : Noun;
+  elk, deer : Noun;
 }
 ```
 
@@ -138,7 +138,7 @@ lin
   hate = {s = table {Sg => "hates"; Pl => "hate"}};
   a = {s = "a"; num = Sg};
   all = {s = "all"; num = Pl};
-  moose = {s = table {Sg => "moose"; Pl => "mooses"}};
+  elk = {s = table {Sg => "elk"; Pl => "elks"}};
   deer = {s = table {Sg => "deer"; Pl => "deer"}};
 }
 ```
@@ -161,7 +161,7 @@ lin
   hate = {s = "hatar"};
   a = {s = table {Neu => "ett"; Utr => "en"}; num = Sg};
   all = {s = \\_ => "alla"; num = Pl};
-  moose = {s = table {Sg => "älg"; Pl => "älgar"}; gen = Utr};
+  elk = {s = table {Sg => "älg"; Pl => "älgar"}; gen = Utr};
   deer = {s = \\_ => "rådjur"; gen = Neu};
 }
 ```
