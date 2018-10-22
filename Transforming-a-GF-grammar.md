@@ -1,19 +1,25 @@
 # Transforming a GF grammar wo that it recognises more sentences
 
-This is an explanation of my thoughts behind [issue #4](https://github.com/MUSTE-Project/MULLE/issues/4).
+This is an explanation of my thoughts behind [issue
+#4](https://github.com/MUSTE-Project/MULLE/issues/4).
 
 There is also a [[GF crash course]] for Haskell programmers.
 
 ## Making a GF grammar recognise ungrammatical sentences
 
-An example grammar in English and Swedish is given later in this document. Both of them has inflection on Number (and Gender for Swedish). Now I want to make this grammar recognise sentences with misagreement in Number (but keep the Gender agreement). Here's how I imagine an automatic transformation could be done.
+An example grammar in English and Swedish is given later in this
+document. Both of them has inflection on Number (and Gender for
+Swedish). Now I want to make this grammar recognise sentences with
+misagreement in Number (but keep the Gender agreement). Here's how I
+imagine an automatic transformation could be done.
 
 ### Transformation
 
 - Input: a multilingual GF grammar; a parameter to be merged
 - Output: a GF grammar where the parameter is conflated to `Any`
 
-1. (Manually) Decide which parameters should be merged. In this example we want to merge Sg and Pl...
+1. (Manually) Decide which parameters should be merged. In this
+   example we want to merge Sg and Pl...
 
         param Number = Sg | Pl;
 
@@ -48,19 +54,24 @@ An example grammar in English and Swedish is given later in this document. Both 
         elk_Pl = {s = table {Pl => "älgar"}; gen = Utr};
         deer = {s = table {_ => "rådjur"}; gen = Neu};
 
-3. The corresponding functions in the abstract GF grammar should also be split. 
+3. The corresponding functions in the abstract GF grammar should also
+   be split.
 
         -- Abstract syntax
         love_Sg, love_Pl : Verb;
         elk_Sg, elk_Pl : Noun;
 
-    Some additional functions in a language also have to be split, if they are split in the other language. E.g., love has to be in Swedish because it was split in English:
+    Some additional functions in a language also have to be split, if
+    they are split in the other language. E.g., love has to be in
+    Swedish because it was split in English:
 
         -- Swedish concrete syntax
         love_Sg = {s = "älskar"};
         love_Pl = {s = "älskar"};
 
-    Note that not all nouns in the example have to be split. E.g., `deer` does not inflect for Number in either English or Swedish, so it's not necessary to split it.
+    Note that not all nouns in the example have to be split. E.g.,
+    `deer` does not inflect for Number in either English or Swedish,
+    so it's not necessary to split it.
 
 3. Change all occurrences of Sg and Pl into Any:
 
@@ -76,19 +87,27 @@ An example grammar in English and Swedish is given later in this document. Both 
         elk_Sg = {s = table {Any => "älg"}; gen = Utr};
         elk_Pl = {s = table {Any => "älgar"}; gen = Utr};
 
-With these transformation steps, the grammars should be able to recognise things like "all deer loves a elks" == "alla rådjur älskar en älgar". 
+With these transformation steps, the grammars should be able to
+recognise things like "all deer loves a elks" == "alla rådjur älskar
+en älgar".
 
 ### Doing this automatically
 
-Now, this is my idea. Issue #4 is about implementing this grammar transformation automatically, as an add-on to GF. 
+Now, this is my idea. Issue #4 is about implementing this grammar
+transformation automatically, as an add-on to GF.
 
 **Important notes**:
 
-1. GF grammars in general make use of grammar libraries, such as the RGL, so the linearisation types are much more complex than in this example. But that should not change the basic idea of the transformation.
+1. GF grammars in general make use of grammar libraries, such as the
+   RGL, so the linearisation types are much more complex than in this
+   example. But that should not change the basic idea of the
+   transformation.
 
-2. GF abstract syntax also allows dependent types, but we can assume that the grammar does not contain any dependent types.
+2. GF abstract syntax also allows dependent types, but we can assume
+   that the grammar does not contain any dependent types.
 
-3. For simplicity we can assume that both languages have exactly the same Number parameters. I.e., we disallow this for now:
+3. For simplicity we can assume that both languages have exactly the
+   same Number parameters. I.e., we disallow this for now:
 
         -- English concrete syntax
         param Number = Sg | Pl;
@@ -96,13 +115,20 @@ Now, this is my idea. Issue #4 is about implementing this grammar transformation
         -- Russian concrete syntax
         param Number = Sg | Pl | Dual;
 
-4. GF concrete syntax has a lot of "sugaring" constructions, such as operations, lambdas, let-constructs. All these are compiled away somewhere by the GF compiler, into a "canonical" form. Unfortunately, the GF source code is not very well commented...
+4. GF concrete syntax has a lot of "sugaring" constructions, such as
+   operations, lambdas, let-constructs. All these are compiled away
+   somewhere by the GF compiler, into a "canonical"
+   form. Unfortunately, the GF source code is not very well
+   commented...
 
     Here is the information I've got so far:
 
-    > What you need to do is to insert a new phase between the typechecker and the backend code generation. If you look at `GF.CompileOne.compileSourceModule`, then there is this sequence:
+    > What you need to do is to insert a new phase between the
+    > typechecker and the backend code generation. If you look at
+    > `GF.CompileOne.compileSourceModule`, then there is this
+    > sequence:
     >
-    >     generateGFO  <=< ifComplete (backend <=< middle) <=< frontend
+    >     generateGFO <=< ifComplete (backend <=< middle) <=< frontend
     >
     > Your new phase seems to fit between backend and middle.
 
